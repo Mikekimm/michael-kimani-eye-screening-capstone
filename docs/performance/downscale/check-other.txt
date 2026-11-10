@@ -1,0 +1,78 @@
+same     refused  desktop-chromium-01-signup-pending.png  1280x720 -> 1024x576  32907 -> 30011 B  max score change 0.0000
+same     refused  desktop-chromium-02-consent.png  1280x720 -> 1024x576  46705 -> 42934 B  max score change 0.0000
+same     refused  desktop-chromium-03-home.png  1280x720 -> 1024x576  41929 -> 29971 B  max score change 0.0000
+same     refused  desktop-chromium-03b-new-patient-code.png  1280x720 -> 1024x576  42980 -> 30273 B  max score change 0.0000
+same     refused  desktop-chromium-04-capture.png  1280x873 -> 1024x698  187954 -> 62884 B  max score change 0.0000
+same     refused  desktop-chromium-05-result.png  1280x1790 -> 732x1024  314516 -> 92651 B  max score change 0.0000
+unchanged (sent as is)  desktop-chromium-05b-dr-card.png  41208 B
+same     refused  desktop-chromium-06-history.png  1280x720 -> 1024x576  51384 -> 33844 B  max score change 0.0000
+same     refused  desktop-chromium-06b-retake-needed.png  1280x1956 -> 670x1024  333151 -> 91398 B  max score change 0.0000
+same     refused  desktop-chromium-07-case-review.png  1280x2030 -> 646x1024  330380 -> 85896 B  max score change 0.0000
+same     refused  desktop-chromium-08-review-history.png  1280x2128 -> 616x1024  334637 -> 79691 B  max score change 0.0000
+unchanged (sent as is)  desktop-chromium-08b-history-card.png  26803 B
+same     refused  desktop-chromium-09-unusable-image.png  1280x815 -> 1024x652  76617 -> 55296 B  max score change 0.0000
+same     refused  desktop-chromium-10-fake-signup-pending.png  1280x720 -> 1024x576  32907 -> 30011 B  max score change 0.0000
+same     refused  desktop-chromium-11-pending-login-refused.png  1280x720 -> 1024x576  32209 -> 29263 B  max score change 0.0000
+same     refused  desktop-chromium-12-admin-pending-list.png  1280x1433 -> 915x1024  174600 -> 101332 B  max score change 0.0000
+same     refused  desktop-chromium-13-not-a-fundus-refused.png  1280x720 -> 1024x576  69415 -> 48629 B  max score change 0.0000
+same     refused  desktop-chromium-14-queue-taken.png  1280x720 -> 1024x576  81648 -> 49383 B  max score change 0.0000
+same     refused  desktop-firefox-01-signup-pending.png  1280x720 -> 1024x576  42255 -> 27294 B  max score change 0.0000
+same     refused  desktop-firefox-02-consent.png  1280x720 -> 1024x576  55789 -> 41126 B  max score change 0.0000
+same     refused  desktop-firefox-03-home.png  1280x720 -> 1024x576  54753 -> 30515 B  max score change 0.0000
+same     refused  desktop-firefox-03b-new-patient-code.png  1280x720 -> 1024x576  55458 -> 30844 B  max score change 0.0000
+same     refused  desktop-firefox-04-capture.png  1280x873 -> 1024x698  213925 -> 63741 B  max score change 0.0000
+same     refused  desktop-firefox-05-result.png  1280x1790 -> 732x1024  315177 -> 95162 B  max score change 0.0000
+unchanged (sent as is)  desktop-firefox-05b-dr-card.png  29378 B
+same     refused  desktop-firefox-06-history.png  1280x720 -> 1024x576  59840 -> 33639 B  max score change 0.0000
+same     refused  desktop-firefox-06b-retake-needed.png  1280x1956 -> 670x1024  328740 -> 93157 B  max score change 0.0000
+same     refused  desktop-firefox-07-case-review.png  1280x2030 -> 646x1024  329070 -> 88597 B  max score change 0.0000
+same     refused  desktop-firefox-08-review-history.png  1280x2128 -> 616x1024  338948 -> 82083 B  max score change 0.0000
+unchanged (sent as is)  desktop-firefox-08b-history-card.png  24517 B
+same     refused  desktop-firefox-09-unusable-image.png  1280x815 -> 1024x652  92383 -> 56688 B  max score change 0.0000
+same     refused  desktop-firefox-10-fake-signup-pending.png  1280x720 -> 1024x576  42255 -> 27294 B  max score change 0.0000
+same     refused  desktop-firefox-11-pending-login-refused.png  1280x720 -> 1024x576  43817 -> 30041 B  max score change 0.0000
+same     refused  desktop-firefox-12-admin-pending-list.png  1280x1942 -> 675x1024  232416 -> 90966 B  max score change 0.0000
+same     refused  desktop-firefox-13-not-a-fundus-refused.png  1280x720 -> 1024x576  83841 -> 48762 B  max score change 0.0000
+same     refused  desktop-firefox-14-queue-taken.png  1280x720 -> 1024x576  72706 -> 49160 B  max score change 0.0000
+same     refused  mobile-chromium-01-signup-pending.png  1081x1999 -> 554x1024  133497 -> 59132 B  max score change 0.0000
+same     refused  mobile-chromium-02-consent.png  1081x2013 -> 550x1024  204558 -> 92901 B  max score change 0.0000
+same     refused  mobile-chromium-03-home.png  1081x2087 -> 530x1024  144148 -> 47837 B  max score change 0.0000
+same     refused  mobile-chromium-03b-new-patient-code.png  1081x1999 -> 554x1024  121560 -> 47431 B  max score change 0.0000
+same     refused  mobile-chromium-04-capture.png  1081x3055 -> 362x1024  802707 -> 67596 B  max score change 0.0000
+same     refused  mobile-chromium-05-result.png  1081x6960 -> 159x1024  1442316 -> 50286 B  max score change 0.0000
+same     refused  mobile-chromium-05b-dr-card.png  993x1218 -> 835x1024  219878 -> 136919 B  max score change 0.0000
+same     refused  mobile-chromium-06-history.png  1081x1999 -> 554x1024  158942 -> 55191 B  max score change 0.0000
+same     refused  mobile-chromium-06b-retake-needed.png  1081x7560 -> 146x1024  1531215 -> 49055 B  max score change 0.0000
+same     refused  mobile-chromium-07-case-review.png  1081x7923 -> 140x1024  1518898 -> 44466 B  max score change 0.0000
+same     refused  mobile-chromium-08-review-history.png  1081x7950 -> 139x1024  1480835 -> 42531 B  max score change 0.0000
+unchanged (sent as is)  mobile-chromium-08b-history-card.png  99804 B
+same     refused  mobile-chromium-09-unusable-image.png  1081x2885 -> 384x1024  280924 -> 62678 B  max score change 0.0000
+same     refused  mobile-chromium-10-fake-signup-pending.png  1081x1999 -> 554x1024  133497 -> 59132 B  max score change 0.0000
+same     refused  mobile-chromium-11-pending-login-refused.png  1081x1999 -> 554x1024  129800 -> 59700 B  max score change 0.0000
+same     refused  mobile-chromium-12-admin-pending-list.png  1086x3550 -> 313x1024  383636 -> 56498 B  max score change 0.0000
+same     refused  mobile-chromium-13-not-a-fundus-refused.png  1081x1999 -> 554x1024  256004 -> 94151 B  max score change 0.0000
+same     refused  mobile-chromium-14-queue-taken.png  1081x1999 -> 554x1024  225650 -> 74612 B  max score change 0.0000
+same     refused  mobile-webkit-01-signup-pending.png  1170x1992 -> 601x1024  114071 -> 66044 B  max score change 0.0000
+same     refused  mobile-webkit-02-consent.png  1170x2196 -> 546x1024  173332 -> 91449 B  max score change 0.0000
+same     refused  mobile-webkit-03-home.png  1170x2274 -> 527x1024  123396 -> 47791 B  max score change 0.0000
+same     refused  mobile-webkit-03b-new-patient-code.png  1170x1992 -> 601x1024  101945 -> 54061 B  max score change 0.0000
+same     refused  mobile-webkit-04-capture.png  1170x3378 -> 355x1024  860876 -> 66388 B  max score change 0.0000
+same     refused  mobile-webkit-05-result.png  1170x7698 -> 156x1024  1302190 -> 51260 B  max score change 0.0000
+same     refused  mobile-webkit-05b-dr-card.png  1074x1434 -> 767x1024  163845 -> 131865 B  max score change 0.0000
+same     refused  mobile-webkit-06-history.png  1170x1992 -> 601x1024  126344 -> 56407 B  max score change 0.0000
+same     refused  mobile-webkit-06b-retake-needed.png  1170x8352 -> 143x1024  1375173 -> 48237 B  max score change 0.0000
+same     refused  mobile-webkit-07-case-review.png  1170x8748 -> 137x1024  1369340 -> 43832 B  max score change 0.0000
+same     refused  mobile-webkit-08-review-history.png  1170x8778 -> 136x1024  1361701 -> 42155 B  max score change 0.0000
+unchanged (sent as is)  mobile-webkit-08b-history-card.png  91227 B
+same     refused  mobile-webkit-09-unusable-image.png  1170x3144 -> 381x1024  249289 -> 60785 B  max score change 0.0000
+same     refused  mobile-webkit-10-fake-signup-pending.png  1170x1992 -> 601x1024  114071 -> 66044 B  max score change 0.0000
+same     refused  mobile-webkit-11-pending-login-refused.png  1170x1992 -> 601x1024  109702 -> 64598 B  max score change 0.0000
+same     refused  mobile-webkit-12-admin-pending-list.png  1170x13047 -> 92x1024  1097867 -> 28686 B  max score change 0.0000
+same     refused  mobile-webkit-13-not-a-fundus-refused.png  1170x1992 -> 601x1024  196235 -> 82428 B  max score change 0.0000
+same     refused  mobile-webkit-14-queue-taken.png  1170x1992 -> 601x1024  188982 -> 77153 B  max score change 0.0000
+same     refused  architecture.png  3200x720 -> 1024x230  125669 -> 28276 B  max score change 0.0000
+same     refused  class.png  3200x2896 -> 1024x927  390465 -> 84375 B  max score change 0.0000
+same     refused  erd.png  3200x2484 -> 1024x795  308125 -> 75648 B  max score change 0.0000
+same     refused  sequence.png  3200x2280 -> 1024x730  336169 -> 77649 B  max score change 0.0000
+same     refused  use_case.png  3200x2804 -> 1024x897  236779 -> 60316 B  max score change 0.0000
+images: 77, downscaled: 71, decisions changed: 0, largest score change: 0.0000
