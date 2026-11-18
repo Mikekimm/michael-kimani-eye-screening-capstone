@@ -10,7 +10,7 @@ import { renderWithProviders } from "@/test/render";
 
 import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage, signupSchema } from "./auth";
 import { AboutPage } from "./AboutPage";
-import { HomePage } from "./HomePage";
+import { greeting, HomePage } from "./HomePage";
 import { patientSchema } from "./patients";
 import { reviewSchema } from "./specialist";
 
@@ -190,6 +190,36 @@ describe("form schemas", () => {
     expect(reviewSchema.safeParse({ ...override, condition: "", override_positive: "false", note: "Artefact" }).success).toBe(false);
     expect(reviewSchema.safeParse({ ...override, override_positive: "false", note: "Artefact" }).success).toBe(true);
     expect(reviewSchema.safeParse({ action: "approve", condition: "", override_positive: "", note: "" }).success).toBe(true);
+  });
+});
+
+describe("greeting", () => {
+  it("uses the first word of the full name, or plain Hello when there is none", () => {
+    expect(greeting("Ryan Njoroge")).toBe("Hello, Ryan");
+    expect(greeting("Michael Kimani")).toBe("Hello, Michael");
+    expect(greeting("  Amina   Nurse ")).toBe("Hello, Amina");
+    expect(greeting("")).toBe("Hello");
+    expect(greeting("   ")).toBe("Hello");
+    expect(greeting(undefined)).toBe("Hello");
+    expect(greeting(null)).toBe("Hello");
+  });
+
+  it("greets the seeded role names in full, ignoring case", () => {
+    expect(greeting("Administrator")).toBe("Hello, Administrator");
+    expect(greeting("Specialist")).toBe("Hello, Specialist");
+    expect(greeting("Health Worker")).toBe("Hello, Health Worker");
+    expect(greeting("health worker")).toBe("Hello, health worker");
+    expect(greeting("HEALTH WORKER")).toBe("Hello, HEALTH WORKER");
+    expect(greeting(" Health  Worker ")).toBe("Hello, Health Worker");
+    // only an exact match: a real name that starts with the same word still uses the first word
+    expect(greeting("Health Worker Two")).toBe("Hello, Health");
+    expect(greeting("Specialist Ryan")).toBe("Hello, Specialist");
+  });
+
+  it("greets the signed-in user by first name on the home page", async () => {
+    recordConsent();
+    renderWithProviders(<HomePage />, { signedIn: true, api: { auth: { me: vi.fn().mockResolvedValue(nurse) } } });
+    expect(await screen.findByRole("heading", { name: "Hello, Amina" })).toBeInTheDocument();
   });
 });
 
