@@ -11,37 +11,36 @@ ALU BSc Software Engineering capstone, Michael Kimani (supervisor: Emmanuel Adje
 | | |
 |---|---|
 | Walkthrough video | **https://youtu.be/t8ew6KO18XU** |
-| Technical report (PDF) | **TODO: add link** (source in [docs/report/](docs/report/)) |
+| Technical report (PDF) | [docs/report/report.pdf](docs/report/report.pdf) (source in [docs/report/](docs/report/)) |
 | MVP demo (earlier milestone) | https://youtu.be/5CVl1Cbt8A0 |
 
 Remote test session: https://youtube.com/shorts/aiue7hzb6KI
- A friend signed up for the health-worker role and, on his own Android phone, registers a patient, screens a retinal photo and sends the case to a specialist.
+
 ## Quick start
 
 Windows PowerShell, Python 3.12+ and Node.js 22+ (full details in [section 7](#7-install-and-run-windows-powershell)).
 
 ```powershell
-copy .env.example .env                       # the only env template; or: .venv\Scripts\python scripts\init_env.py
-                                             # (after creating .venv) to fill in a random JWT_SECRET and passwords
 python -m venv .venv
 .venv\Scripts\python -m pip install -r backend\requirements.txt
+.venv\Scripts\python scripts\init_env.py --demo-passwords   # .env from .env.example, random JWT_SECRET
 cd backend; ..\.venv\Scripts\alembic upgrade head; cd ..
 .venv\Scripts\python scripts\seed.py         # demo accounts and synthetic patients
 cd backend; ..\.venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
-Second terminal: `cd frontend; npm.cmd install; npm.cmd run dev`, then open http://localhost:5173.
-If you copied `.env.example` by hand, replace `JWT_SECRET` (32+ random characters) and the `change-me`
-passwords first; the API refuses to start with the placeholder secret.
+Second terminal: `cd frontend; npm.cmd install; npm.cmd run dev`, then open http://localhost:5173 and sign in
+with a demo account from section 7. If you copy `.env.example` to `.env` by hand instead, replace `JWT_SECRET`
+(32+ random characters) and the `change-me` passwords first; the API refuses to start with the placeholder secret.
 
 ---
 
 ## 1. Problem and intended users
 
-Diabetic retinopathy (DR), glaucoma and cataract are the major causes of avoidable blindness. Primary
-Health Centres in low resource areas are usually without eye specialists and with poor internet access. The intended
-The context is: primary health centres in low resource settings in Africa. This is the goal or aim that I am trying to achieve.
-The field deployment and clinical evaluation of this setting have not been performed.
+Diabetic retinopathy (DR), glaucoma and cataract are leading causes of preventable blindness. Primary
+health centres in low-resource settings rarely have eye specialists or reliable internet. The intended
+context is **primary health centres in low-resource settings in Africa**. This describes the target
+setting only: no field deployment or clinical evaluation has taken place.
 
 | Role | What they do in the app |
 |---|---|
@@ -54,19 +53,18 @@ Patients have no accounts: they are records with an app-generated code.
 ### How access is controlled
 
 * **Sign-up is a request, not an account.** The form asks only for name, email, password and the role being
-  Request was made by the health worker/specialist (admin may not be requested). The request is pending: with the
-  If you sign in then you will see "Your account is waiting for administrator approval" until it has been approved.
-  Instead of a specific password error message, the generic "Incorrect email or password" is shown if the password is wrong; The desired role provides no privileges.
-* **One account per email.** Signing up again with a registered email (any letter case) is not allowed.
-  email is already registered. Log in, or use Forgot password ..." and do nothing: no second account,
-  and current name, role and status remain unchanged. The simple message is an intended message
-  choice (shows that the email is registered; see sign-up for rate-limiting).
-* **An admin decides.**The admin approves the request with a requested role or another, on the Users page.
-  one, optionally saving the person's facility, or refuses with a reason (emailed to the person). Every
-  This decision can be found in the audit log. Staff accounts are also created directly by the admins..
-* **The app does not verify anyone's identity or qualifications.** There is no identity or qualifications verification for anyone in the app. The admin is supposed to determine who the
-  The person is not in the app (e.g. by calling the facility).
-They are checked by the role and recorded in the `AccessPolicy` and the route guards.
+  requested (health worker or specialist; admin cannot be requested). The request is **pending**: with the
+  correct password, signing in returns "Your account is waiting for administrator approval" until an admin
+  acts; a wrong password gets the generic "Incorrect email or password". The requested role grants nothing.
+* **One account per email.** Signing up again with a registered email (any letter case) is refused with "This
+  email is already registered. Sign in, or use Forgot password ..." and changes nothing: no second account,
+  and the existing name, password, role and status stay as they were. The clear message is a deliberate
+  choice (it reveals that the email is registered; sign-up is rate-limited).
+* **An admin decides.** On the Users page the admin approves the request with the requested role or another
+  one, optionally recording the person's facility, or rejects it with a reason (emailed to the person). Every
+  decision is in the audit log. Admins can also create staff accounts directly.
+* **The app does not verify anyone's identity or qualifications.** The admin is expected to check who the
+  person is outside the app (for example by phoning the facility).
 * **Every request is checked on the server.** Route guards and one `AccessPolicy` check the role and record
   ownership, so a health worker calling a specialist or admin endpoint gets HTTP 403, and health workers see
   only their own patients. Users cannot change their own role. Sign-in and sign-up are rate-limited.
@@ -92,27 +90,27 @@ and restart. The registry verifies the SHA-256, and the card says which resize t
 
 ## 3. Features
 
-* Sign-up request with a requested role, which will be pending while awaiting admin approval (see "How access is controlled") Sign-in with Argon2-hashed passwords, JWT access + refresh tokens, sign-in and sign-up rate limits, role-based access enforced by the API
-* Email sent password link, forgot password (must provide patient consent for each screening)
-* Patient screening history(without name information)
-* 3 step capture: patient, eye, photo (rear camera with a circular guide or gallery), with on-device quality hints. Once you have selected an image, press Cancel or Analyse; if you are refused an image press Retake (or Upload another); once you have a result, press Save or Discard (with a reason).
-* No images saved: blank, too small, and photos that do not appear to be a retinal fundus photograph (A heuristic check; see section 8); warnings for blur and darkness.
+* Sign-up request with a requested role, pending until an admin approves (see "How access is controlled"); sign-in with Argon2-hashed passwords, JWT access + refresh tokens, sign-in and sign-up rate limits, role-based access enforced by the API
+* Forgot password by emailed one-time link; required patient consent per screening
+* Patient registry using pseudonymous clinic codes (no names), patient screening history
+* 3-step capture: patient, eye, photo (rear camera with a circular guide, or gallery), with on-device quality hints. After choosing a photo: **Cancel** or **Analyse**; a refused photo offers **Retake** or **Upload another**; after a result: **Save** or **Discard** (with a reason)
+* Server quality gate with plain-language 422 errors and nothing saved: blank, too small, and **photos that do not look like a retinal fundus photograph** (a heuristic check; see section 8); warnings for blur and darkness
 * One result card per condition: classification, model score explained, borderline flag, estimated severity band (DR), model version, the model's measured limits ("How reliable is this model?"), and one recommendation for the screening: "No referral needed", "Refer recommended" or "Uncertain, consider asking a specialist"
-* No specialist review is a requirement and not a gate. If specialist's review is asynch (as in proposal), then he confirms/corrects as soon as patient gets the health worker's recommended action, during the same sync, and reverts back during the next sync. My own design decision: targets for review – urgent: 24 h; routine: 72 h; configurable – no time limit for any case that is sent.
-* Specialty routing (an extension to the proposal, where only one Specialist role is offered): when contacting a specialist, the health worker checks off which conditions in the question he/she is interested in (pre-ticked in borderline/positive results) and selects routine/urgent. Specialties are set by the admin on the approval screen or user management and each specialist will have different specialties (DR, glaucoma, cataract, general = all cases). Matches are listed in the queue under "My specialties" and everything under "All cases", and it is assigned to the specialist who has it in the queue; other specialists see it as taken and the health worker sees "Being reviewed by <name>". Decisions will be returned as normal, and overdue cases (those more than 24 h urgent / 72 h routine) will be attributed to each priority in the admin analytics. It is enforced by the server: a health worker is not allowed to take or decide a case, a specialist can only take open cases in the queue and is not allowed to decide a case which a different specialist took.
-* Auto-flagging and auto-queueing for specialist review: a referral policy is configured (as in the proposal's sequence diagram), uncertain case is flagged and queued: borderline results, usable photos with quality warnings. If it is a clear positive, it will be marked "Refer recommended" and sent by the health worker with "Ask a specialist" added. If it is, a clear negative is not queued. The health worker can queue any case or manually send any case. If no result, or less severe – default to routine, severe (DR band 4-5) – default to urgent. This will be configured via the system settings: `referral_advice` in `backend/config/risk_policy.json`
-* Asynchronous Review from a Shared Queue. All cases are seen by one specialist with the "general" specialty, and one district specialist may be able to serve several clinics. Specialists are not prescribing medication – they are approving, overriding with reason, requesting a retake or commenting – the app only facilitates screening and referral. New cases and decisions are synced and visible by health workers and specialists when the screens refresh (every 30 seconds by default, VITE_REFRESH_SECONDS) or at the next sync, which is sent as notifications by SMS or email:
-* The health worker's home displays the number of specialist decisions that have arrived and not been opened (History shows "New decision" next to "Reviewed") (or "Retake needed" - if they have been opened, they are removed); opening the screening clears it
-Results are obtained by an earlier model are retained and marked, "Screen again" for current results.
-* Asynchronous specialist review, as in the proposal: the queue displays the health worker's question, conditions marked in it, waiting time and review target (first review is the urgent 24 h / routine 72 h period, which can be set to a different period on the proposal and is also writable); approve, override any condition with a reason, request a retake or comment; append only, timestamped history
-* The photo file is deleted, and the audit entry remains, meaning that the photo is hidden (soft deleted) by the health worker who made it and a reason is provided.
-Daily screening counts (as per setting `TIME_ZONE`, default Africa/Kigali), and a History day filter in the clinic's time zone (Africa/Kigali by default)
-Offline queue in IndexedDB: capture offline, sync automatically with exponential back-off, retry per item (specialist decisions delegated to the device)
-* Aggregate analytics and overdue reviews; About screen built from the model cards; * Admin user management (approve / reject requests, staff accounts, roles);
-The app is installable, mobile-first (bottom tabs) and features a desktop sidebar.
+* **Specialist review is a later confirmation, not a gate.** The health worker gives the patient the recommended action from the result straight away, at the same visit; the specialist's review (asynchronous, as in the proposal) confirms or corrects it later and comes back at the next sync. The review targets (urgent 24 h, routine 72 h, configurable) are my own design decision so that no sent case waits unnoticed; the proposal sets no time limit.
+* **Specialty routing (an extension beyond the proposal, which lists only a single Specialist role):** when asking a specialist, the health worker ticks which conditions the question is about (pre-ticked from borderline or positive results) and chooses routine or urgent. Each specialist has specialties (DR, glaucoma, cataract, general = all cases), set by the admin on the approval screen or in user management. The queue shows matching cases under "My specialties" and everything under "All cases"; "Take this case" assigns it, other specialists see it as taken, and the health worker sees "Being reviewed by <name>". Decisions come back as before; overdue cases (past 24 h urgent / 72 h routine) are counted per priority in the admin analytics. The server enforces it: a health worker cannot take or decide a case, a specialist can take only open cases in the queue and cannot decide a case another specialist has taken.
+* **Referral policy (configurable, as in the proposal's sequence diagram):** an uncertain case is flagged and queued for specialist review automatically: borderline results, and usable photos with quality warnings. A clear positive shows "Refer recommended" and the health worker sends it with "Ask a specialist"; a clear negative is not queued. The health worker can add a question to a queued case or send any case manually. Severe results (DR band 4-5) default to urgent, everything else to routine. Settings: `referral_advice` in `backend/config/risk_policy.json`
+* **Asynchronous review from a shared queue.** The specialist works from one shared queue: a single specialist with the "general" specialty sees every case, and one district specialist can serve several clinics. Specialists do not prescribe medication: they approve, override with a reason, request a retake or comment; the app supports screening and referral only. Notifications by SMS or email are future work: health workers and specialists see new cases and decisions when the screens refresh (every 30 seconds by default, `VITE_REFRESH_SECONDS`) or at the next sync
+* **New decisions:** the health worker's home shows how many specialist decisions have arrived and not been opened; History marks them "New decision" next to "Reviewed" (or "Retake needed"); opening the screening clears it
+* Results made by an earlier model are kept unchanged and labelled, with "Screen again" for current results
+* Asynchronous specialist review, as in the proposal: the queue shows the health worker's question, flagged conditions, waiting time and review target (urgent 24 h / routine 72 h, configurable; overdue first); approve, override any condition with a reason, request a retake or comment; append-only, timestamped history
+* Remove screening (soft delete by the health worker who made it, reason required): hidden everywhere, the photo file is deleted, the audit entry stays
+* Daily screening counts and a History day filter in the clinic's time zone (setting `TIME_ZONE`, default Africa/Kigali)
+* Offline queue in IndexedDB: capture while offline, automatic sync with exponential backoff, per-item retry; specialist decisions pulled back to the device
+* Admin user management (approve / reject requests, staff accounts, roles), aggregate analytics with overdue reviews; About screen built from the model cards
+* Installable PWA, mobile-first (bottom tabs) with a desktop sidebar
 
-Not included (honest limits): offline inference (Photos taken offline are analysed after being taken)
-A native Android application (the PWA installs onto Android and iPhone), load balancer, field testing (sync).
+**Not included (honest limits):** offline *inference* (photos taken offline are analysed after they
+sync), a native Android app (the PWA installs on Android and iPhone instead), a load balancer, field testing.
 
 **Planned vs implemented** (same rows as [docs/scope_table.md](docs/scope_table.md) and the report):
 
@@ -213,6 +211,7 @@ SHA-256 model verification in [registry.py](backend/app/ml/registry.py).
 |---|---|
 | [docs/report/report.pdf](docs/report/report.pdf) | The technical report; [report.html](docs/report/report.html) is its source (`frontend/scripts/build-report.mjs` prints it) |
 | [docs/architecture.md](docs/architecture.md) | Architecture, use case, class, database and sequence diagrams with explanations ([docs/diagrams/](docs/diagrams/), Mermaid sources in `src/`) |
+| [docs/class-inventory.md](docs/class-inventory.md) | Class declarations, fields and methods, grouped by source file |
 | [docs/scope_table.md](docs/scope_table.md) | Every proposal item, what was delivered, and each deviation with its reason |
 | [docs/testing/testing_report.md](docs/testing/testing_report.md) | Testing strategies, real results and the fixes they led to; evidence in [accessibility/](docs/testing/accessibility/), [benchmarks/](docs/testing/benchmarks/), [lighthouse/](docs/testing/lighthouse/) |
 | [docs/screenshots/e2e/](docs/screenshots/e2e/) | Playwright screenshots: the iPhone 13 set and the report's Figure 3 (other browser profiles are git-ignored) |
@@ -276,7 +275,7 @@ cd michael-kimani-eye-screening-capstone
 # Backend
 python -m venv .venv
 .venv\Scripts\python -m pip install -r backend\requirements.txt
-.venv\Scripts\python scripts\init_env.py        # writes .env with a random JWT secret and demo passwords (printed once)
+.venv\Scripts\python scripts\init_env.py --demo-passwords   # writes .env: random JWT secret, the demo passwords below
 cd backend
 ..\.venv\Scripts\alembic upgrade head           # create the database (data\app.db)
 cd ..
@@ -303,22 +302,48 @@ If PowerShell blocks `npm` scripts, use `npm.cmd` as shown. API documentation: h
 | Specialist | `specialist@example.org` | `DemoSpecialist2026!` |
 | Health worker (approved) | `nurse@example.org` | `DemoNurse2026!` |
 
-These are set by using the flag: scripts/init_env.py --demo-passwords (otherwise random passwords are written to)
-These are created by the script `scripts/seed.py`, and are called `.env` (instead). New accounts are created from the sign up page (health worker/specialist)
-They are pending until the admin grants permission on the Users page (when requested) or if not then until the student is paid on the Student page.
+These are set by `scripts/init_env.py --demo-passwords` (without the flag, random passwords are written to
+`.env` instead) and created by `scripts/seed.py`. New accounts come from the sign-up page (health worker or specialist
+requested) and stay pending until the admin approves them on the Users page.
 
-If you want to use a personal admin account (not required, but convenient) you'll need to add the two lines below to your local copy of the .env file (it's ignored by git and you can use any password you don't use anywhere else):If you wish to use a personal admin account (not required, but convenient), you will need to add the two lines below to your local copy of the .env file (it's not tracked by git, and you can use any password you don't use anywhere else): The password is never printed or committed and the demo reset leaves the account intact.
+**Personal admin account (optional):** put `PERSONAL_ADMIN_EMAIL` and `PERSONAL_ADMIN_PASSWORD` in your local `.env` (git-ignored; use a password you use nowhere else), then run `.venv\Scripts\python scripts\create_admin.py`. The password is never printed or committed, and the demo reset keeps the account.
 
-Backup demo data: `.venv\Scripts\python scripts\reset_demo_data.py --yes` (stop the backend first) backs up
-Expunges it and the photos that were stored in the local SQLite file and then re-runs the migrations and the seed. Approved accounts
-Pending and rejected accounts are transferred along with their password; that aren't demo accounts (such as your own).
-Every non-demo account is removed (`--drop-accounts` removes requests too). It won't run against anything.
-Except the SQLite file in the `data/`.
+**Clean demo data:** `.venv\Scripts\python scripts\reset_demo_data.py --yes` (stop the backend first) backs up
+the local SQLite file, deletes it and the stored photos, re-runs the migrations and the seed. Approved accounts
+that are not demo accounts (for example your own) are carried over with their password; pending and rejected
+requests are removed (`--drop-accounts` removes every non-demo account). It refuses to run against anything
+except the SQLite file under `data/`.
 
-Installing PostgreSQL: Add the line `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/db` to your .env file,
-Run the commands pip install "psycopg[binary]" and then run alembic upgrade head.
+**Switching to PostgreSQL:** set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/db` in `.env`,
+`pip install "psycopg[binary]"`, then run `alembic upgrade head`.
 
-**Docker (deployment):** `docker compose up --build` serves the app on http://localhost:8080 with PostgreSQL. It reads the same root `.env` (created from `.env.example`); there is no separate Docker env file. CI builds both images on every push; the full stack has not been started locally because Docker is not installed on the development machine. For local use without Docker, open http://localhost:5173 (`npm.cmd run dev`) or http://localhost:4173 (`npx.cmd vite preview`).
+**Environment variables:** `.env.example` is the template for local runs and Docker. Keep `.env` private;
+`JWT_SECRET` must be a random value of at least 32 characters, and the API refuses its placeholder.
+
+| Variable(s) | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy URL; defaults to the root `data/app.db` SQLite file. PostgreSQL uses `postgresql+psycopg://...`. |
+| `JWT_SECRET`, `JWT_ALGORITHM` | Signing secret (required; 32+ characters) and algorithm (`HS256` by default). |
+| `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_DAYS` | Access- and refresh-token lifetimes (15 minutes / 7 days by default). |
+| `CORS_ORIGINS`, `FRONTEND_HOST` | Allowed browser origins; an optional hosted frontend hostname is added as HTTPS. |
+| `TIME_ZONE` | IANA timezone for daily counts (default `Africa/Kigali`). |
+| `UPLOAD_DIR`, `MAX_UPLOAD_BYTES`, `ALLOWED_IMAGE_TYPES` | Image storage and upload limits (10 MiB and JPEG/PNG by default). |
+| `MODELS_DIR`, `RISK_POLICY_PATH`, `CONDITIONS` | Model directory, risk-policy JSON, and enabled conditions. |
+| `LOGIN_MAX_FAILURES`, `LOGIN_WINDOW_SECONDS`, `SIGNUP_MAX_PER_WINDOW`, `SIGNUP_WINDOW_SECONDS` | In-memory login and sign-up rate limits. |
+| `REVIEW_TARGET_URGENT_HOURS`, `REVIEW_TARGET_ROUTINE_HOURS` | Specialist review targets (24 / 72 hours by default). |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_SPECIALIST_EMAIL`, `SEED_SPECIALIST_PASSWORD`, `SEED_HEALTH_WORKER_EMAIL`, `SEED_HEALTH_WORKER_PASSWORD` | Credentials for the three synthetic accounts created by `scripts/seed.py`. |
+| `PERSONAL_ADMIN_EMAIL`, `PERSONAL_ADMIN_PASSWORD` | Optional personal admin account for `scripts/create_admin.py`. |
+| `APP_BASE_URL`, `PASSWORD_RESET_MINUTES`, `EMAIL_OUTBOX_DIR` | Frontend URL and password-reset link lifetime; local email outbox directory. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_SENDER`, `SMTP_STARTTLS` | Optional SMTP delivery; when no host is set, messages are written to the outbox and backend console. |
+| `POSTGRES_PASSWORD` | Docker Compose PostgreSQL password (local-only default in Compose). |
+| `PORT` | Optional API listen port for the container/hosting platform; defaults to 8000. |
+| `APP_NAME`, `ENVIRONMENT` | API title shown in `/docs`; an environment label (`development`) that no code currently reads. |
+
+**Docker:** from the repository root, `docker compose up --build` serves the app at
+http://localhost:8080 with PostgreSQL; `docker compose down` stops it without deleting its volumes. It reads
+the same root `.env`; there is no separate Docker env file. `docker compose build` builds the images as in CI.
+The Docker CLI is not installed in the environment used to prepare this README, so these Docker commands
+could not be run locally. For local use without Docker, open http://localhost:5173 (`npm.cmd run dev`) or http://localhost:4173 (`npx.cmd vite preview`).
 
 **Hosted demo (Render, free plan):** [render.yaml](render.yaml) describes the whole deployment: PostgreSQL,
 the API (built from `backend/Dockerfile`) and the PWA as a static HTTPS site. In the Render dashboard choose
@@ -340,10 +365,25 @@ stored in git. Open the static site's URL on a phone and use **Add to Home Scree
 ## 8. Tests
 
 ```powershell
-cd backend;  ..\.venv\Scripts\python -m pip install -r requirements-dev.txt;  ..\.venv\Scripts\python -m pytest -q
-cd frontend; npm.cmd run typecheck; npm.cmd run lint; npm.cmd test
-cd frontend; npx playwright install chromium firefox webkit; npx playwright test     # starts its own throwaway backend
+cd backend
+..\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # once: pytest, httpx, TensorFlow, scikit-learn
+..\.venv\Scripts\python.exe -m pytest -q
+
+cd ..\frontend
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npx.cmd playwright install chromium firefox webkit
+npx.cmd playwright test
 ```
+
+The backend tests use `backend/pytest.ini` and cover the full `backend/tests` suite. On a fresh clone one test,
+the DR parity check, is skipped because its photos are not in git (unzip `dr_v2_results.zip` into
+`incoming/dr_v2` to run it). Frontend type-check,
+lint and Vitest are separate CI checks. Playwright runs the browser end-to-end, accessibility and performance
+tests across its configured browser projects. Its helper recreates `data/e2e.db`, `data/e2e-uploads` and
+`data/e2e-outbox` each run; preserve anything there before running it. Install Playwright browsers once with
+the command above. `docker compose build` is the deployment-image build check in CI, not a test suite.
 
 Continuous integration ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push: the backend suite
 against PostgreSQL 16 (after `alembic upgrade head`), frontend type-check, lint and Vitest, and `docker compose build`.
@@ -365,6 +405,8 @@ installed there):
 | Browser performance (upload to result, Chromium, three models; 28 Oct evening, run alone) | median 0.60 s; 4.15 s with emulated 6x slower CPU + slow 3G (before the routing and referral changes: 0.44 s / 2.73 s) |
 | Accessibility, axe-core WCAG 2.1 A/AA (20 pages, all roles, mobile + desktop) | 0 violations |
 | Lighthouse, sign-in page (mobile / desktop) | 96/100/100/100 and 100/100/100/100 (performance/accessibility/best practices/SEO) |
+
+Re-run 29 Nov 2026: 301 pytest passed (1 skipped), 90 Vitest, 52 Playwright passed (6 skipped).
 
 Strategies, results and the improvements they led to: [docs/testing/testing_report.md](docs/testing/testing_report.md).
 Server performance: [docs/testing/benchmarks/](docs/testing/benchmarks/) (200 runs on an Intel laptop CPU with 8 logical
@@ -408,9 +450,13 @@ served only to authorised users; analytics and audit logs hold no images or pati
 only in `.env`. Limits: tokens are kept in browser localStorage (readable by scripts on the page; the
 app loads no third-party scripts); no TLS in local development; no penetration testing.
 
+## 11. Use of AI assistance
 
+I used Claude to help me build this project.
 
-## 11. Known issues
+I designed and directed the project, wrote the proposal and made the scope decisions. I trained the models myself by running the Kaggle training notebooks. I reviewed the results and I am responsible for the work.
+
+## 12. Known issues
 
 * DR specificity (0.748) and both glaucoma targets are below the proposal's targets; glaucoma precision is
   about 0.10. The result screens show these limits next to each result.
@@ -426,3 +472,4 @@ app loads no third-party scripts); no TLS in local development; no penetration t
 * On the free Render plan the API sleeps after 15 minutes without use (the next request takes about a
   minute), its disk is wiped on restart (records and results stay in PostgreSQL, but older photos stop
   displaying), and the free database expires after 30 days.
+* Diabetic retinopathy meets the 85% sensitivity target at 85.1%, but specificity is 74.8%, so about a quarter of healthy eyes are flagged. Glaucoma precision is only about 10%. Cataract looks strong but rests on 46 positive test eyes. None of this is clinical validation. Not done: on-device inference, a load balancer, and a study with real health workers.

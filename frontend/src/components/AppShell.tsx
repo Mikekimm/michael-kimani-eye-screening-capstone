@@ -1,6 +1,6 @@
-import { ClipboardList, Eye, History, Home, Info, LogOut, Users, BarChart3, UserCog, WifiOff, RefreshCw, type LucideIcon } from "lucide-react";
+import { ClipboardList, Eye, History, Home, Info, LogOut, Users, BarChart3, UserCog, WifiOff, RefreshCw, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useOnline } from "@/hooks/useOnline";
@@ -96,6 +96,9 @@ export function AppShell() {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-2 text-sm">
+          <Link to="/privacy" className="flex items-center gap-2 text-xs text-muted-foreground hover:underline">
+            <ShieldCheck aria-hidden className="h-4 w-4" />Privacy and terms
+          </Link>
           <p className="font-medium">{user.full_name}</p>
           <p className="text-xs text-muted-foreground">{ROLE_LABEL[user.role]}</p>
           <Button variant="outline" size="sm" onClick={() => void logout()}><LogOut aria-hidden className="h-4 w-4" />Sign out</Button>
@@ -108,6 +111,9 @@ export function AppShell() {
           <p className="flex items-center gap-2 font-semibold text-primary lg:hidden"><Eye aria-hidden className="h-5 w-5" />RetinaScreen</p>
           <div className="ml-auto flex items-center gap-2">
             {user.role === "health_worker" && <SyncPill />}
+            <Link to="/privacy" aria-label="Privacy and terms" className="flex h-10 w-10 items-center justify-center text-muted-foreground lg:hidden">
+              <ShieldCheck aria-hidden className="h-5 w-5" />
+            </Link>
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Sign out" onClick={() => void logout()}>
               <LogOut aria-hidden className="h-5 w-5" />
             </Button>

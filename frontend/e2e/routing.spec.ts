@@ -45,7 +45,7 @@ test("routing loop: ask about DR (urgent) -> My specialties -> Take -> Being rev
   await specialist.screenshot({ path: path.join(SHOTS, `${info.project.name}-14-queue-taken.png`) });
 
   await page.goto(screeningUrl);
-  await expect(page.getByTestId("being-reviewed")).toContainText("Being reviewed by Demo Specialist");
+  await expect(page.getByTestId("being-reviewed")).toContainText("Being reviewed by Specialist");
 
   await card.getByRole("link").click();
   await specialist.getByLabel("Decision").selectOption("approve");

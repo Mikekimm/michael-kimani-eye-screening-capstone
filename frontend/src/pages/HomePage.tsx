@@ -9,6 +9,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDailyCounts, useNewDecisions, useScreenings } from "@/hooks/queries";
 import { useSync } from "@/hooks/useSync";
 
+// Names given to the seeded accounts (scripts/seed.py); greeted in full, not as "Hello, Health".
+const ROLE_NAMES = new Set(["administrator", "specialist", "health worker"]);
+
+/** "Hello, Ryan" for "Ryan Njoroge"; "Hello, Health Worker" for a seeded role name; plain "Hello" when there is no name. */
+export function greeting(fullName: string | null | undefined): string {
+  const name = (fullName ?? "").trim().replace(/\s+/g, " ");
+  if (!name) return "Hello";
+  return `Hello, ${ROLE_NAMES.has(name.toLowerCase()) ? name : name.split(" ")[0]}`;
+}
+
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <Card className="flex flex-col gap-0.5 p-3">
@@ -28,7 +38,7 @@ export function HomePage() {
 
   return (
     <>
-      <PageHeader title={`Hello, ${user?.full_name.split(" ")[0] ?? ""}`} description="Screen a patient or follow up on referrals." />
+      <PageHeader title={greeting(user?.full_name)} description="Screen a patient or follow up on referrals." />
       <div className="mb-4 grid grid-cols-2 gap-2">
         <Link to="/screen" className={buttonVariants({ size: "lg" })}><Camera aria-hidden className="h-5 w-5" />New screening</Link>
         <Link to="/patients/new" className={buttonVariants({ variant: "outline", size: "lg" })}><UserPlus aria-hidden className="h-5 w-5" />New patient</Link>

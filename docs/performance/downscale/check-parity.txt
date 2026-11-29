@@ -1,0 +1,25 @@
+unchanged (sent as is)  sample_00.jpg  24700 B
+unchanged (sent as is)  sample_01.jpg  22053 B
+unchanged (sent as is)  sample_02.jpg  26368 B
+unchanged (sent as is)  sample_03.jpg  43350 B
+unchanged (sent as is)  sample_04.jpg  23510 B
+unchanged (sent as is)  sample_05.jpg  20451 B
+unchanged (sent as is)  sample_06.jpg  20451 B
+unchanged (sent as is)  sample_07.jpg  15055 B
+unchanged (sent as is)  sample_08.jpg  24035 B
+unchanged (sent as is)  sample_09.jpg  24131 B
+unchanged (sent as is)  sample_10.jpg  26232 B
+unchanged (sent as is)  sample_11.jpg  25182 B
+unchanged (sent as is)  sample_12.jpg  33779 B
+same     accepted sample_13.jpg  1050x1050 -> 1024x1024  135332 -> 105039 B  max score change 0.0424
+unchanged (sent as is)  sample_14.jpg  201729 B
+unchanged (sent as is)  sample_15.jpg  16127 B
+unchanged (sent as is)  sample_16.jpg  251598 B
+unchanged (sent as is)  sample_17.jpg  27886 B
+unchanged (sent as is)  sample_18.jpg  28256 B
+unchanged (sent as is)  sample_19.jpg  21590 B
+unchanged (sent as is)  sample_20.jpg  21198 B
+unchanged (sent as is)  sample_21.jpg  230333 B
+unchanged (sent as is)  sample_22.jpg  21533 B
+unchanged (sent as is)  sample_23.jpg  187798 B
+images: 24, downscaled: 1, decisions changed: 0, largest score change: 0.0424

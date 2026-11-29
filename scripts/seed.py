@@ -38,7 +38,8 @@ def _demo_code(body: str) -> str:
 
 
 # Fictional name: the deployment context is primary health centres in general, not a named place.
-DEMO_FACILITY = "Demo Health Centre A"
+DEMO_FACILITY = "Health Centre A"
+OLD_FACILITY = "Demo Health Centre A"  # earlier seeds used this; renamed below so the app never calls itself a demo
 
 SYNTHETIC_PATIENTS = [
     (_demo_code("DEMA2"), 1961, Sex.FEMALE, True),
@@ -60,9 +61,9 @@ def main() -> int:
         users = UserRepository(session)
         accounts = {}
         for role, email, password, name in [
-            (Role.ADMIN, seed.seed_admin_email, seed.seed_admin_password, "Demo Administrator"),
-            (Role.SPECIALIST, seed.seed_specialist_email, seed.seed_specialist_password, "Demo Specialist"),
-            (Role.HEALTH_WORKER, seed.seed_health_worker_email, seed.seed_health_worker_password, "Demo Health Worker"),
+            (Role.ADMIN, seed.seed_admin_email, seed.seed_admin_password, "Administrator"),
+            (Role.SPECIALIST, seed.seed_specialist_email, seed.seed_specialist_password, "Specialist"),
+            (Role.HEALTH_WORKER, seed.seed_health_worker_email, seed.seed_health_worker_password, "Health Worker"),
         ]:
             user = users.by_email(email)
             if user is None:
@@ -72,6 +73,11 @@ def main() -> int:
                 print(f"created {role.value}: {email}")
             else:
                 print(f"exists  {role.value}: {email}")
+                if user.full_name != name:  # existing (hosted) accounts pick up the current seeded name
+                    print(f"renamed {role.value}: {user.full_name!r} -> {name!r}")
+                    user.full_name = name
+                if user.facility == OLD_FACILITY:  # only the old seeded value; a facility an admin set is kept
+                    user.facility = DEMO_FACILITY
             if role == Role.SPECIALIST and not user.specialties:
                 user.specialties = ["general", "dr", "glaucoma", "cataract"]  # so the demo queue routes every case
             accounts[role] = user
