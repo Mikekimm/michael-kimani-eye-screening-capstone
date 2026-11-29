@@ -11,7 +11,7 @@ ALU BSc Software Engineering capstone, Michael Kimani (supervisor: Emmanuel Adje
 | | |
 |---|---|
 | Walkthrough video | **https://youtu.be/t8ew6KO18XU** |
-| Technical report (PDF) | **TODO: add link** (source in [docs/report/](docs/report/)) |
+| Technical report (PDF) | [docs/report/report.pdf](docs/report/report.pdf) (source in [docs/report/](docs/report/)) |
 | MVP demo (earlier milestone) | https://youtu.be/5CVl1Cbt8A0 |
 
 Remote test session: https://youtube.com/shorts/aiue7hzb6KI
