@@ -19,18 +19,17 @@ ALU BSc Software Engineering capstone, Michael Kimani (supervisor: Emmanuel Adje
 Windows PowerShell, Python 3.12+ and Node.js 22+ (full details in [section 7](#7-install-and-run-windows-powershell)).
 
 ```powershell
-copy .env.example .env                       # the only env template; or: .venv\Scripts\python scripts\init_env.py
-                                             # (after creating .venv) to fill in a random JWT_SECRET and passwords
 python -m venv .venv
 .venv\Scripts\python -m pip install -r backend\requirements.txt
+.venv\Scripts\python scripts\init_env.py --demo-passwords   # .env from .env.example, random JWT_SECRET
 cd backend; ..\.venv\Scripts\alembic upgrade head; cd ..
 .venv\Scripts\python scripts\seed.py         # demo accounts and synthetic patients
 cd backend; ..\.venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
-Second terminal: `cd frontend; npm.cmd install; npm.cmd run dev`, then open http://localhost:5173.
-If you copied `.env.example` by hand, replace `JWT_SECRET` (32+ random characters) and the `change-me`
-passwords first; the API refuses to start with the placeholder secret.
+Second terminal: `cd frontend; npm.cmd install; npm.cmd run dev`, then open http://localhost:5173 and sign in
+with a demo account from section 7. If you copy `.env.example` to `.env` by hand instead, replace `JWT_SECRET`
+(32+ random characters) and the `change-me` passwords first; the API refuses to start with the placeholder secret.
 
 ---
 
@@ -210,6 +209,7 @@ SHA-256 model verification in [registry.py](backend/app/ml/registry.py).
 |---|---|
 | [docs/report/report.pdf](docs/report/report.pdf) | The technical report; [report.html](docs/report/report.html) is its source (`frontend/scripts/build-report.mjs` prints it) |
 | [docs/architecture.md](docs/architecture.md) | Architecture, use case, class, database and sequence diagrams with explanations ([docs/diagrams/](docs/diagrams/), Mermaid sources in `src/`) |
+| [docs/class-inventory.md](docs/class-inventory.md) | Class declarations, fields and methods, grouped by source file |
 | [docs/scope_table.md](docs/scope_table.md) | Every proposal item, what was delivered, and each deviation with its reason |
 | [docs/testing/testing_report.md](docs/testing/testing_report.md) | Testing strategies, real results and the fixes they led to; evidence in [accessibility/](docs/testing/accessibility/), [benchmarks/](docs/testing/benchmarks/), [lighthouse/](docs/testing/lighthouse/) |
 | [docs/screenshots/e2e/](docs/screenshots/e2e/) | Playwright screenshots: the iPhone 13 set and the report's Figure 3 (other browser profiles are git-ignored) |
@@ -273,7 +273,7 @@ cd michael-kimani-eye-screening-capstone
 # Backend
 python -m venv .venv
 .venv\Scripts\python -m pip install -r backend\requirements.txt
-.venv\Scripts\python scripts\init_env.py        # writes .env with a random JWT secret and demo passwords (printed once)
+.venv\Scripts\python scripts\init_env.py --demo-passwords   # writes .env: random JWT secret, the demo passwords below
 cd backend
 ..\.venv\Scripts\alembic upgrade head           # create the database (data\app.db)
 cd ..
@@ -315,9 +315,33 @@ except the SQLite file under `data/`.
 **Switching to PostgreSQL:** set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/db` in `.env`,
 `pip install "psycopg[binary]"`, then run `alembic upgrade head`.
 
-**Docker (deployment):** `docker compose up --build` serves the app on http://localhost:8080 with
-PostgreSQL. It reads the same root `.env` (created from `.env.example`); there is no separate Docker env file. CI builds both images on every push; the full stack has not been started locally because
-Docker is not installed on the development machine.
+**Environment variables:** `.env.example` is the template for local runs and Docker. Keep `.env` private;
+`JWT_SECRET` must be a random value of at least 32 characters, and the API refuses its placeholder.
+
+| Variable(s) | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy URL; defaults to the root `data/app.db` SQLite file. PostgreSQL uses `postgresql+psycopg://...`. |
+| `JWT_SECRET`, `JWT_ALGORITHM` | Signing secret (required; 32+ characters) and algorithm (`HS256` by default). |
+| `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_DAYS` | Access- and refresh-token lifetimes (15 minutes / 7 days by default). |
+| `CORS_ORIGINS`, `FRONTEND_HOST` | Allowed browser origins; an optional hosted frontend hostname is added as HTTPS. |
+| `TIME_ZONE` | IANA timezone for daily counts (default `Africa/Kigali`). |
+| `UPLOAD_DIR`, `MAX_UPLOAD_BYTES`, `ALLOWED_IMAGE_TYPES` | Image storage and upload limits (10 MiB and JPEG/PNG by default). |
+| `MODELS_DIR`, `RISK_POLICY_PATH`, `CONDITIONS` | Model directory, risk-policy JSON, and enabled conditions. |
+| `LOGIN_MAX_FAILURES`, `LOGIN_WINDOW_SECONDS`, `SIGNUP_MAX_PER_WINDOW`, `SIGNUP_WINDOW_SECONDS` | In-memory login and sign-up rate limits. |
+| `REVIEW_TARGET_URGENT_HOURS`, `REVIEW_TARGET_ROUTINE_HOURS` | Specialist review targets (24 / 72 hours by default). |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_SPECIALIST_EMAIL`, `SEED_SPECIALIST_PASSWORD`, `SEED_HEALTH_WORKER_EMAIL`, `SEED_HEALTH_WORKER_PASSWORD` | Credentials for the three synthetic accounts created by `scripts/seed.py`. |
+| `PERSONAL_ADMIN_EMAIL`, `PERSONAL_ADMIN_PASSWORD` | Optional personal admin account for `scripts/create_admin.py`. |
+| `APP_BASE_URL`, `PASSWORD_RESET_MINUTES`, `EMAIL_OUTBOX_DIR` | Frontend URL and password-reset link lifetime; local email outbox directory. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_SENDER`, `SMTP_STARTTLS` | Optional SMTP delivery; when no host is set, messages are written to the outbox and backend console. |
+| `POSTGRES_PASSWORD` | Docker Compose PostgreSQL password (local-only default in Compose). |
+| `PORT` | Optional API listen port for the container/hosting platform; defaults to 8000. |
+| `APP_NAME`, `ENVIRONMENT` | API title shown in `/docs`; an environment label (`development`) that no code currently reads. |
+
+**Docker:** from the repository root, `docker compose up --build` serves the app at
+http://localhost:8080 with PostgreSQL; `docker compose down` stops it without deleting its volumes. It reads
+the same root `.env`; there is no separate Docker env file. `docker compose build` builds the images as in CI.
+The Docker CLI is not installed in the environment used to prepare this README, so these Docker commands
+could not be run locally.
 
 **Hosted demo (Render, free plan):** [render.yaml](render.yaml) describes the whole deployment: PostgreSQL,
 the API (built from `backend/Dockerfile`) and the PWA as a static HTTPS site. In the Render dashboard choose
@@ -339,10 +363,25 @@ stored in git. Open the static site's URL on a phone and use **Add to Home Scree
 ## 8. Tests
 
 ```powershell
-cd backend;  ..\.venv\Scripts\python -m pip install -r requirements-dev.txt;  ..\.venv\Scripts\python -m pytest -q
-cd frontend; npm.cmd run typecheck; npm.cmd run lint; npm.cmd test
-cd frontend; npx playwright install chromium firefox webkit; npx playwright test     # starts its own throwaway backend
+cd backend
+..\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt   # once: pytest, httpx, TensorFlow, scikit-learn
+..\.venv\Scripts\python.exe -m pytest -q
+
+cd ..\frontend
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npx.cmd playwright install chromium firefox webkit
+npx.cmd playwright test
 ```
+
+The backend tests use `backend/pytest.ini` and cover the full `backend/tests` suite. On a fresh clone one test,
+the DR parity check, is skipped because its photos are not in git (unzip `dr_v2_results.zip` into
+`incoming/dr_v2` to run it). Frontend type-check,
+lint and Vitest are separate CI checks. Playwright runs the browser end-to-end, accessibility and performance
+tests across its configured browser projects. Its helper recreates `data/e2e.db`, `data/e2e-uploads` and
+`data/e2e-outbox` each run; preserve anything there before running it. Install Playwright browsers once with
+the command above. `docker compose build` is the deployment-image build check in CI, not a test suite.
 
 Continuous integration ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push: the backend suite
 against PostgreSQL 16 (after `alembic upgrade head`), frontend type-check, lint and Vitest, and `docker compose build`.
@@ -364,6 +403,8 @@ installed there):
 | Browser performance (upload to result, Chromium, three models; 28 Oct evening, run alone) | median 0.60 s; 4.15 s with emulated 6x slower CPU + slow 3G (before the routing and referral changes: 0.44 s / 2.73 s) |
 | Accessibility, axe-core WCAG 2.1 A/AA (20 pages, all roles, mobile + desktop) | 0 violations |
 | Lighthouse, sign-in page (mobile / desktop) | 96/100/100/100 and 100/100/100/100 (performance/accessibility/best practices/SEO) |
+
+Re-run 29 Nov 2026: 301 pytest passed (1 skipped), 90 Vitest, 52 Playwright passed (6 skipped).
 
 Strategies, results and the improvements they led to: [docs/testing/testing_report.md](docs/testing/testing_report.md).
 Server performance: [docs/testing/benchmarks/](docs/testing/benchmarks/) (200 runs on an Intel laptop CPU with 8 logical
@@ -429,3 +470,4 @@ I designed and directed the project, wrote the proposal and made the scope decis
 * On the free Render plan the API sleeps after 15 minutes without use (the next request takes about a
   minute), its disk is wiped on restart (records and results stay in PostgreSQL, but older photos stop
   displaying), and the free database expires after 30 days.
+* Diabetic retinopathy meets the 85% sensitivity target at 85.1%, but specificity is 74.8%, so about a quarter of healthy eyes are flagged. Glaucoma precision is only about 10%. Cataract looks strong but rests on 46 positive test eyes. None of this is clinical validation. Not done: on-device inference, a load balancer, and a study with real health workers.
