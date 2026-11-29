@@ -10,9 +10,11 @@ ALU BSc Software Engineering capstone, Michael Kimani (supervisor: Emmanuel Adje
 
 | | |
 |---|---|
-| Walkthrough video | **TODO: add link** |
+| Walkthrough video | **https://youtu.be/t8ew6KO18XU** |
 | Technical report (PDF) | **TODO: add link** (source in [docs/report/](docs/report/)) |
 | MVP demo (earlier milestone) | https://youtu.be/5CVl1Cbt8A0 |
+
+Remote test session: https://youtube.com/shorts/aiue7hzb6KI
 
 ## Quick start
 
@@ -341,7 +343,7 @@ except the SQLite file under `data/`.
 http://localhost:8080 with PostgreSQL; `docker compose down` stops it without deleting its volumes. It reads
 the same root `.env`; there is no separate Docker env file. `docker compose build` builds the images as in CI.
 The Docker CLI is not installed in the environment used to prepare this README, so these Docker commands
-could not be run locally.
+could not be run locally. For local use without Docker, open http://localhost:5173 (`npm.cmd run dev`) or http://localhost:4173 (`npx.cmd vite preview`).
 
 **Hosted demo (Render, free plan):** [render.yaml](render.yaml) describes the whole deployment: PostgreSQL,
 the API (built from `backend/Dockerfile`) and the PWA as a static HTTPS site. In the Render dashboard choose
