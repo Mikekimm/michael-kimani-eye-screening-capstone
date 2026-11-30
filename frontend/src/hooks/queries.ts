@@ -26,6 +26,8 @@ export const useCreatePatient = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: PatientInput) => api.patients.create(body),
+    // Run even when the browser reports offline, so the NetworkError reaches the offline queue fallback.
+    networkMode: "always",
     onSuccess: () => client.invalidateQueries({ queryKey: ["patients"] }),
   });
 };
